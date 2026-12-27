@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>개인 공유함 — 비밀번호 파일·텍스트 공유</title>
+  <meta name="description" content="파일과 텍스트를 비밀번호로 보호해 간편하게 올리고, 공개 목록에서 선택해 조회·수정·삭제할 수 있는 개인용 파일 공유 서비스입니다." />
+  <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" />
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="site-header">
+      <div class="header-inner">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <div>
+            <h1 class="brand-title">개인 공유함</h1>
+            <p class="brand-subtitle">비밀번호로 여는 파일 · 텍스트 보관소</p>
+          </div>
+        </div>
+        <button type="button" id="btn-open-create" class="btn btn-primary">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19"></line>
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+          </svg>
+          <span>새로 올리기</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="main-container">
+      <section class="toolbar" aria-label="목록 검색 및 필터">
+        <div class="search-wrap">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input
+            type="search"
+            id="search-input"
+            class="search-input"
+            placeholder="제목으로 검색..."
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="toolbar-right">
+          <div class="filter-tabs" role="tablist" aria-label="항목 유형 필터">
+            <button type="button" class="filter-tab active" data-filter="all" role="tab" aria-selected="true">전체</button>
+            <button type="button" class="filter-tab" data-filter="text" role="tab" aria-selected="false">텍스트</button>
+            <button type="button" class="filter-tab" data-filter="file" role="tab" aria-selected="false">파일</button>
+            <button type="button" class="filter-tab" data-filter="mixed" role="tab" aria-selected="false">텍스트+파일</button>
+          </div>
+
+          <button type="button" id="btn-refresh" class="btn btn-icon" title="목록 새로고침" aria-label="목록 새로고침">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="23 4 23 10 17 10"></polyline>
+              <polyline points="1 20 1 14 7 14"></polyline>
+              <path d="M3.51 9a9 9 0 0 1 14.85-3.36L23 10M1 14l4.64 4.36A9 9 0 0 0 20.49 15"></path>
+            </svg>
+          </button>
+        </div>
+      </section>
+
+      <section class="list-section" aria-label="공유 항목 목록">
+        <div class="list-meta-bar">
+          <span id="item-count-label" class="list-count">불러오는 중...</span>
+          <span class="list-hint">항목을 눌러 비밀번호를 입력하면 열람·수정·삭제할 수 있습니다</span>
+        </div>
+
+        <div id="list-error" class="inline-alert hidden" role="alert"></div>
+        <div id="items-list" class="items-list"></div>
+
+        <div id="empty-state" class="empty-state hidden">
+          <div class="empty-icon" aria-hidden="true">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <line x1="9" y1="15" x2="15" y2="15"></line>
+            </svg>
+          </div>
+          <h2 id="empty-title" class="empty-title">아직 올라온 공유 항목이 없습니다</h2>
+          <p id="empty-desc" class="empty-desc">파일이나 텍스트를 올리고 비밀번호를 설정하면 목록에 바로 표시됩니다.</p>
+          <button type="button" id="btn-empty-create" class="btn btn-primary">첫 항목 올리기</button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create Modal -->
+  <div id="modal-create" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="create-modal-title">
+    <div class="modal-panel modal-lg">
+      <div class="modal-header">
+        <div>
+          <h2 id="create-modal-title" class="modal-title">새 공유 올리기</h2>
+          <p class="modal-subtitle">제목만 공개 목록에 표시되며, 내용과 파일은 비밀번호로 잠깁니다.</p>
+        </div>
+        <button type="button" class="btn btn-icon modal-close" data-close="modal-create" aria-label="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="create-form" class="modal-body" novalidate>
+        <div class="field">
+          <label for="create-title" class="field-label">제목 <span class="field-opt">(목록에 공개 · 비워두면 자동 생성)</span></label>
+          <input type="text" id="create-title" name="title" class="input" maxlength="200" placeholder="예: 프로젝트 메모, 증명사진 원본" />
+        </div>
+
+        <div class="field">
+          <label for="create-content" class="field-label">텍스트 <span class="field-opt">(선택)</span></label>
+          <textarea id="create-content" name="content" class="textarea" rows="5" placeholder="공유할 텍스트, 링크, 코드 등을 입력하세요..."></textarea>
+        </div>
+
+        <div class="field">
+          <label class="field-label">파일 첨부 <span class="field-opt" id="create-file-limit">(선택 · 드래그하거나 Ctrl+V로 붙여넣기)</span></label>
+          <div id="create-dropzone" class="dropzone" tabindex="0" role="button" aria-label="파일 선택 또는 드래그">
+            <input type="file" id="create-files-input" multiple class="sr-only" />
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="17 8 12 3 7 8"></polyline>
+              <line x1="12" y1="3" x2="12" y2="15"></line>
+            </svg>
+            <span class="dropzone-main">파일을 끌어다 놓거나 클릭해 선택하세요</span>
+            <span class="dropzone-sub">클립보드 이미지·파일 붙여넣기(Ctrl+V) 지원</span>
+          </div>
+          <ul id="create-file-list" class="queued-file-list"></ul>
+        </div>
+
+        <div class="field">
+          <label for="create-password" class="field-label">비밀번호 <span class="field-req">필수</span></label>
+          <div class="password-wrap">
+            <input type="password" id="create-password" name="password" class="input" maxlength="128" placeholder="열람·수정·삭제에 사용할 비밀번호" required autocomplete="new-password" />
+            <button type="button" class="btn-eye" data-toggle-pw="create-password" aria-label="비밀번호 표시 전환">보기</button>
+          </div>
+        </div>
+
+        <div id="create-error" class="inline-alert hidden" role="alert"></div>
+
+        <div id="create-progress" class="upload-progress hidden">
+          <div class="progress-head">
+            <span id="create-progress-label">업로드 중...</span>
+            <span id="create-progress-pct" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="create-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-create">취소</button>
+          <button type="submit" id="btn-create-submit" class="btn btn-primary">올리기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Password Unlock Modal -->
+  <div id="modal-unlock" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="unlock-modal-title">
+    <div class="modal-panel modal-sm" id="unlock-panel">
+      <div class="modal-header">
+        <div class="unlock-heading">
+          <span class="unlock-lock-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </span>
+          <div>
+            <h2 id="unlock-modal-title" class="modal-title">비밀번호 입력</h2>
+            <p id="unlock-item-title" class="modal-subtitle truncate"></p>
+          </div>
+        </div>
+        <button type="button" class="btn btn-icon modal-close" data-close="modal-unlock" aria-label="닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <form id="unlock-form" class="modal-body" novalidate>
+        <div class="field">
+          <label for="unlock-password" class="field-label">이 항목의 비밀번호</label>
+          <div class="password-wrap">
+            <input type="password" id="unlock-password" class="input" placeholder="비밀번호를 입력하세요" autocomplete="off" required />
+            <button type="button" class="btn-eye" data-toggle-pw="unlock-password" aria-label="비밀번호 표시 전환">보기</button>
+          </div>
+        </div>
+
+        <div id="unlock-error" class="inline-alert hidden" role="alert"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="modal-unlock">취소</button>
+          <button type="submit" id="btn-unlock-submit" class="btn btn-primary">열기</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Unlocked Item Viewer / Editor Modal -->
+  <div id="modal-detail" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-panel modal-lg">
+      <div class="modal-header">
+        <div class="detail-head-info">
+          <div class="detail-status">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 9.9-1"></path>
+            </svg>
+            <span id="detail-mode-label">잠금 해제됨</span>
+          </div>
+          <h2 id="detail-title" class="modal-title"></h2>
+          <p id="detail-meta" class="modal-subtitle mono"></p>
+        </div>
+        <button type="button" class="btn btn-icon modal-close" data-close="modal-detail" aria-label="잠그고 닫기">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+        </button>
+      </div>
+
+      <!-- View Mode -->
+      <div id="detail-view-mode" class="modal-body">
+        <div id="delete-confirm-banner" class="confirm-banner hidden" role="alertdialog" aria-label="삭제 확인">
+          <div>
+            <strong>이 항목을 영구 삭제할까요?</strong>
+            <p>텍스트와 첨부 파일이 서버에서 즉시 삭제되며 복구할 수 없습니다.</p>
+          </div>
+          <div class="confirm-actions">
+            <button type="button" id="btn-cancel-delete" class="btn btn-secondary btn-sm">취소</button>
+            <button type="button" id="btn-confirm-delete" class="btn btn-danger btn-sm">영구 삭제</button>
+          </div>
+        </div>
+
+        <div id="detail-error" class="inline-alert hidden" role="alert"></div>
+
+        <section id="detail-text-section" class="content-block hidden">
+          <div class="block-header">
+            <h3 class="block-title">텍스트</h3>
+            <div class="block-actions">
+              <button type="button" id="btn-toggle-mono" class="btn btn-ghost btn-sm">고정폭</button>
+              <button type="button" id="btn-copy-text" class="btn btn-secondary btn-sm">텍스트 복사</button>
+            </div>
+          </div>
+          <div id="detail-text-body" class="text-viewer"></div>
+        </section>
+
+        <section id="detail-files-section" class="content-block hidden">
+          <div class="block-header">
+            <h3 id="detail-files-heading" class="block-title">첨부 파일</h3>
+          </div>
+          <div id="detail-image-strip" class="image-strip hidden"></div>
+          <ul id="detail-file-list" class="file-list"></ul>
+        </section>
+
+        <div class="modal-footer footer-split">
+          <div class="footer-left">
+            <button type="button" id="btn-enter-edit" class="btn btn-secondary">수정</button>
+            <button type="button" id="btn-ask-delete" class="btn btn-danger-ghost">삭제</button>
+          </div>
+          <button type="button" class="btn btn-primary" data-close="modal-detail">잠그고 닫기</button>
+        </div>
+      </div>
+
+      <!-- Edit Mode -->
+      <form id="detail-edit-form" class="modal-body hidden" novalidate>
+        <div class="field">
+          <label for="edit-title" class="field-label">제목</label>
+          <input type="text" id="edit-title" class="input" maxlength="200" required />
+        </div>
+
+        <div class="field">
+          <label for="edit-content" class="field-label">텍스트</label>
+          <textarea id="edit-content" class="textarea" rows="6" placeholder="텍스트 내용..."></textarea>
+        </div>
+
+        <div id="edit-existing-files-wrap" class="field hidden">
+          <label class="field-label">기존 첨부 파일 <span class="field-opt">(제거할 파일을 선택할 수 있습니다)</span></label>
+          <ul id="edit-existing-files" class="edit-file-list"></ul>
+        </div>
+
+        <div class="field">
+          <label class="field-label">파일 추가 <span class="field-opt">(선택)</span></label>
+          <div id="edit-dropzone" class="dropzone dropzone-compact" tabindex="0" role="button" aria-label="추가할 파일 선택 또는 드래그">
+            <input type="file" id="edit-files-input" multiple class="sr-only" />
+            <span class="dropzone-main">추가할 파일을 끌어다 놓거나 클릭해 선택하세요</span>
+          </div>
+          <ul id="edit-new-file-list" class="queued-file-list"></ul>
+        </div>
+
+        <div class="field">
+          <label for="edit-new-password" class="field-label">새 비밀번호 <span class="field-opt">(변경할 때만 입력 · 비워두면 기존 유지)</span></label>
+          <div class="password-wrap">
+            <input type="password" id="edit-new-password" class="input" maxlength="128" placeholder="기존 비밀번호 유지" autocomplete="new-password" />
+            <button type="button" class="btn-eye" data-toggle-pw="edit-new-password" aria-label="비밀번호 표시 전환">보기</button>
+          </div>
+        </div>
+
+        <div id="edit-error" class="inline-alert hidden" role="alert"></div>
+
+        <div id="edit-progress" class="upload-progress hidden">
+          <div class="progress-head">
+            <span id="edit-progress-label">저장 중...</span>
+            <span id="edit-progress-pct" class="mono">0%</span>
+          </div>
+          <div class="progress-track">
+            <div id="edit-progress-fill" class="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="btn-cancel-edit" class="btn btn-secondary">취소</button>
+          <button type="submit" id="btn-save-edit" class="btn btn-primary">변경 저장</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- File Preview Modal -->
+  <div id="modal-preview" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="preview-filename">
+    <div class="modal-panel modal-xl">
+      <div class="modal-header">
+        <div class="preview-head">
+          <h2 id="preview-filename" class="modal-title truncate"></h2>
+          <p id="preview-meta" class="modal-subtitle mono"></p>
+        </div>
+        <div class="preview-actions">
+          <a id="preview-download-link" class="btn btn-secondary btn-sm" download>다운로드</a>
+          <button type="button" class="btn btn-icon modal-close" data-close="modal-preview" aria-label="미리보기 닫기">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+          </button>
+        </div>
+      </div>
+      <div id="preview-stage" class="preview-stage"></div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

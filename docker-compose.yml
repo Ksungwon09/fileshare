@@ -1,0 +1,21 @@
+version: '2.4'
+
+services:
+  fileshare:
+    container_name: fileshare
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: fileshare:latest
+    restart: unless-stopped
+    user: "1001:1001"
+    ports:
+      - "127.0.0.1:3004:3000"
+    env_file:
+      - .env
+    environment:
+      - NODE_ENV=production
+      - PORT=3000
+      - UPLOAD_DIR=/data/uploads
+    volumes:
+      - /mnt/data/fileshare:/data/uploads
